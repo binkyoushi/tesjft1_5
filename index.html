@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Form Jawaban Soal</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      body {
+        font-family: system-ui, sans-serif;
+        height: 100vh;
+        height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        background: #eef0f7;
+        color: #1f2937;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      button,
+      input {
+        font: inherit;
+      }
+      button {
+        border: 1px solid #d1d5db;
+        background: #fff;
+        color: #374151;
+        border-radius: 8px;
+        min-height: 40px;
+        min-width: 36px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      button:disabled {
+        opacity: 0.5;
+      }
+      .utama {
+        background: #4f46e5;
+        border-color: #4f46e5;
+        color: #fff;
+        padding: 0 16px;
+      }
+      header {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 6px 10px;
+        background: #fff;
+        font-size: 14px;
+      }
+      #siapa {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        flex: 1;
+      }
+      #timer {
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      #timer.kritis {
+        color: #dc2626;
+      }
+      main {
+        flex: 1;
+        min-height: 0;
+        position: relative;
+      }
+      iframe {
+        width: 100%;
+        height: 100%;
+        border: 0;
+      }
+      #awal {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: 10px;
+        max-width: 320px;
+        margin: auto;
+        padding: 16px;
+      }
+      input {
+        padding: 10px;
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        font-size: 16px;
+        width: 100%;
+      }
+      footer {
+        background: #fff;
+        border-top: 1px solid #d1d5db;
+        padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+      }
+      .baris {
+        display: flex;
+        gap: 4px;
+        justify-content: center;
+      }
+      .baris .opsi {
+        flex: 1;
+        min-width: 0;
+        max-width: 64px;
+      }
+      .pilih {
+        background: #4f46e5 !important;
+        border-color: #4f46e5 !important;
+        color: #fff !important;
+      }
+      #panel {
+        max-height: 35vh;
+        max-height: 35dvh;
+        overflow: auto;
+        margin-bottom: 6px;
+      }
+      #grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(52px, 1fr));
+        gap: 4px;
+        margin-bottom: 6px;
+      }
+      .terisi {
+        background: #d1fae5;
+        border-color: #10b981;
+      }
+      .aktif {
+        outline: 3px solid #4f46e5;
+      }
+      #aksi {
+        display: flex;
+        gap: 6px;
+        justify-content: space-between;
+      }
+      #modal {
+        position: fixed;
+        inset: 0;
+        background: #0008;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+      #modal div {
+        background: #fff;
+        border-radius: 12px;
+        padding: 20px;
+        max-width: 360px;
+        max-height: 80dvh;
+        overflow: auto;
+      }
+      #modal p {
+        margin-bottom: 12px;
+      }
+      #toast {
+        position: fixed;
+        top: 50px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #1f2937;
+        color: #fff;
+        padding: 10px 16px;
+        border-radius: 8px;
+        font-size: 14px;
+        width: max-content;
+        max-width: 90%;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span id="siapa">Form Jawaban Soal</span>
+      <span id="hitung"></span>
+      <span id="timer" role="timer"></span>
+    </header>
+    <main>
+      <div id="awal">
+        <input id="nama" placeholder="Masukkan nama ..." autocomplete="off" />
+        <button class="utama" id="mulai">Mulai Ujian</button>
+        <button id="reset">Reset (guru)</button>
+      </div>
+      <iframe id="pdf" title="Lembar soal" allow="autoplay" hidden></iframe>
+    </main>
+    <footer id="bawah" hidden>
+      <div id="panel" hidden>
+        <div id="grid"></div>
+        <div id="aksi">
+          <button id="resetUjian">Reset (guru)</button>
+          <button class="utama" id="kirim">Kirim Jawaban</button>
+        </div>
+      </div>
+      <div class="baris" id="baris">
+        <button id="prev" aria-label="Soal sebelumnya">‹</button>
+        <button id="nomor" aria-label="Daftar nomor"></button>
+        <button id="next" aria-label="Soal berikutnya">›</button>
+      </div>
+    </footer>
+    <div id="modal" hidden>
+      <div>
+        <p id="ringkas"></p>
+        <button id="batal">Batal</button> <button class="utama" id="ya">Ya, kirim</button>
+      </div>
+    </div>
+    <div id="toast" hidden></div>
+
+    <script>
+      // ===== PENGATURAN =====
+      const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyCrYvP5Pq0pjiA4KI8ZMkUem0aI8H1T1MW4ERtOo1W5XBaRbb4-3B_vNiguOJtDwdFDQ/exec'; // URL Web App (/exec)
+      const LINK_PDF = 'https://drive.google.com/file/d/122AgKzWAfK-ieYigVnttRCW7YH3zD1X-/view'; // link berbagi file PDF di Google Drive
+      const TOTAL_SOAL = 103;
+      const DURASI_MENIT = 70;
+      const PIN_GURU = '1234'; // ganti PIN ini
+      // ======================
+      const OPSI = ['A', 'B', 'C', 'D', 'E'];
+      const SIMPAN = 'ujian';
+      const $ = (id) => document.getElementById(id);
+      let answers = {},
+        batas = 0,
+        aktif = 1,
+        terkirim = false,
+        mengirim = false,
+        interval,
+        jedaToast;
+
+      const tombol = OPSI.map((o) => {
+        const b = document.createElement('button');
+        b.className = 'opsi';
+        b.textContent = o;
+        b.onclick = () => jawab(o);
+        $('baris').insertBefore(b, $('next'));
+        return b;
+      });
+      const nomor = [];
+      for (let i = 1; i <= TOTAL_SOAL; i++) {
+        const b = document.createElement('button');
+        b.onclick = () => {
+          aktif = i;
+          $('panel').hidden = true;
+          gambar();
+        };
+        $('grid').appendChild(b);
+        nomor.push(b);
+      }
+
+      const habis = () => batas && Date.now() >= batas;
+
+      function gambar() {
+        $('nomor').textContent = aktif + ' ▴';
+        $('hitung').textContent = `${Object.keys(answers).length}/${TOTAL_SOAL}`;
+        tombol.forEach((b) => b.classList.toggle('pilih', answers[aktif] === b.textContent));
+        nomor.forEach((b, i) => {
+          b.textContent = i + 1 + (answers[i + 1] ? ' ' + answers[i + 1] : '');
+          b.classList.toggle('terisi', !!answers[i + 1]);
+          b.classList.toggle('aktif', aktif === i + 1);
+        });
+      }
+
+      function jawab(o) {
+        if (terkirim || habis()) return;
+        const no = aktif;
+        answers[no] = o;
+        simpan();
+        gambar();
+        // pindah otomatis ke soal berikutnya
+        setTimeout(() => {
+          if (aktif === no && no < TOTAL_SOAL) {
+            aktif++;
+            gambar();
+          }
+        }, 250);
+      }
+
+      function simpan() {
+        try {
+          localStorage.setItem(SIMPAN, JSON.stringify({ nama: $('nama').value, batas, answers, terkirim }));
+        } catch (e) {}
+      }
+
+      function toast(pesan) {
+        $('toast').textContent = pesan;
+        $('toast').hidden = false;
+        clearTimeout(jedaToast);
+        jedaToast = setTimeout(() => ($('toast').hidden = true), 3000);
+      }
+
+      function detak() {
+        const s = Math.max(0, Math.ceil((batas - Date.now()) / 1000));
+        const dua = (n) => String(n).padStart(2, '0');
+        $('timer').textContent = `${dua(Math.floor(s / 3600))}:${dua(Math.floor(s / 60) % 60)}:${dua(s % 60)}`;
+        $('timer').classList.toggle('kritis', s <= 300);
+        if (s === 0) {
+          clearInterval(interval);
+          $('modal').hidden = true;
+          kirim();
+        }
+      }
+
+      function buka() {
+        const id = (LINK_PDF.match(/\/d\/([\w-]+)|[?&]id=([\w-]+)/) || []).slice(1).find(Boolean);
+        if (id) $('pdf').src = `https://drive.google.com/file/d/${id}/preview`;
+        else toast('Link PDF belum diisi atau salah');
+        $('awal').hidden = true;
+        $('pdf').hidden = false;
+        $('bawah').hidden = false;
+        $('siapa').textContent = $('nama').value;
+        gambar();
+        if (terkirim) return selesai();
+        interval = setInterval(detak, 500);
+        detak();
+      }
+
+      function selesai() {
+        clearInterval(interval);
+        $('timer').textContent = 'Selesai';
+        $('pdf').hidden = true;
+        $('panel').hidden = false;
+        $('grid').hidden = true;
+        $('baris').hidden = true;
+        $('kirim').disabled = true;
+        $('kirim').textContent = 'Terkirim';
+      }
+
+      async function kirim() {
+        if (terkirim || mengirim) return;
+        if (!GOOGLE_SCRIPT_URL) {
+          $('panel').hidden = false;
+          return toast('URL Google Script belum diisi');
+        }
+        mengirim = true;
+        $('kirim').disabled = true;
+        toast('Mengirim...');
+        const data = { nama: $('nama').value.trim() };
+        for (let i = 1; i <= TOTAL_SOAL; i++) data['soal_' + i] = answers[i] || '-';
+        try {
+          const res = await fetch(GOOGLE_SCRIPT_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(data),
+          });
+          const hasil = await res.json();
+          if (!hasil.ok) throw new Error(hasil.pesan);
+          terkirim = true;
+          simpan();
+          selesai();
+          toast('Jawaban berhasil dikirim');
+        } catch (e) {
+          $('kirim').disabled = false;
+          $('panel').hidden = false;
+          toast('Gagal mengirim: ' + e.message + '. Tekan Kirim lagi.');
+        }
+        mengirim = false;
+      }
+
+      function reset() {
+        if (prompt('PIN guru:') !== PIN_GURU) return toast('Reset dibatalkan');
+        try {
+          localStorage.removeItem(SIMPAN);
+        } catch (e) {}
+        answers = {};
+        batas = 0;
+        terkirim = false;
+        location.reload();
+      }
+
+      $('mulai').onclick = () => {
+        if (!$('nama').value.trim()) return toast('Isi nama terlebih dahulu');
+        batas = Date.now() + DURASI_MENIT * 60000;
+        simpan();
+        buka();
+      };
+      $('reset').onclick = $('resetUjian').onclick = reset;
+      $('prev').onclick = () => {
+        if (aktif > 1) aktif--;
+        gambar();
+      };
+      $('next').onclick = () => {
+        if (aktif < TOTAL_SOAL) aktif++;
+        gambar();
+      };
+      $('nomor').onclick = () => ($('panel').hidden = !$('panel').hidden);
+      $('kirim').onclick = () => {
+        if (habis()) return kirim();
+        const kosong = [];
+        for (let i = 1; i <= TOTAL_SOAL; i++) if (!answers[i]) kosong.push(i);
+        $('ringkas').textContent = kosong.length ? 'Belum dijawab: ' + kosong.join(', ') : 'Semua soal sudah dijawab.';
+        $('modal').hidden = false;
+      };
+      $('batal').onclick = () => ($('modal').hidden = true);
+      $('ya').onclick = () => {
+        $('modal').hidden = true;
+        kirim();
+      };
+      window.addEventListener('beforeunload', (e) => {
+        if (batas && !terkirim) {
+          e.preventDefault();
+          e.returnValue = '';
+        }
+      });
+
+      try {
+        const d = JSON.parse(localStorage.getItem(SIMPAN));
+        if (d && d.batas) {
+          ({ batas, answers, terkirim } = d);
+          $('nama').value = d.nama;
+          buka();
+        }
+      } catch (e) {}
+    </script>
+  </body>
+</html>
