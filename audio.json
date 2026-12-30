@@ -10,18 +10,18 @@
     "judul": "Y01-03"
   },
   {
-    "no": 3,
-    "src": "https://www.irodori.jpf.go.jp/assets/data/elementary01/audio/01/Y_[01-07]_kaiwa7.mp3",
+    "no": Y01_07,
+    "src": "https://www.irodori.jpf.go.jp/assets/data/elementary01/audio/01/Y_[01-07]_kiku2.mp3",
     "judul": "Y01-07"
   },
   {
-    "no": 4,
-    "src": "https://www.irodori.jpf.go.jp/assets/data/elementary01/audio/01/Y_[01-19]_kaiwa19.mp3",
+    "no": Y01_19,
+    "src": "https://www.irodori.jpf.go.jp/assets/data/elementary01/audio/01/Y_[01-19]_kiku2.mp3",
     "judul": "Y01-19"
   },
   {
-    "no": 5,
-    "src": "https://www.irodori.jpf.go.jp/assets/data/elementary01/audio/01/Y_[01-21]_kaiwa21.mp3",
+    "no": Y01_21,
+    "src": "https://www.irodori.jpf.go.jp/assets/data/elementary01/audio/01/Y_[01-21]_kiku4.mp3",
     "judul": "Y01-21"
   }
 ]
