@@ -1,0 +1,27 @@
+[
+  {
+    "no": 1,
+    "src": "https://www.irodori.jpf.go.jp/assets/data/elementary01/audio/01/Y_[01-02]_kaiwa2.mp3",
+    "judul": "Y01-02"
+  },
+  {
+    "no": 2,
+    "src": "https://www.irodori.jpf.go.jp/assets/data/elementary01/audio/01/Y_[01-03]_kaiwa3.mp3",
+    "judul": "Y01-03"
+  },
+  {
+    "no": 3,
+    "src": "https://www.irodori.jpf.go.jp/assets/data/elementary01/audio/01/Y_[01-07]_kaiwa7.mp3",
+    "judul": "Y01-07"
+  },
+  {
+    "no": 4,
+    "src": "https://www.irodori.jpf.go.jp/assets/data/elementary01/audio/01/Y_[01-19]_kaiwa19.mp3",
+    "judul": "Y01-19"
+  },
+  {
+    "no": 5,
+    "src": "https://www.irodori.jpf.go.jp/assets/data/elementary01/audio/01/Y_[01-21]_kaiwa21.mp3",
+    "judul": "Y01-21"
+  }
+]

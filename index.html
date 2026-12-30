@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#0d47a1" />
+<title>Tes Pilihan Ganda</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231565c0'/%3E%3Cpath d='M20 33l8 8 16-18' stroke='%23fff' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ================= LAYAR AWAL ================= -->
+<section class="layar layarMulai" id="layarMulai">
+  <div class="kartuMasuk">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg>
+    </div>
+    <h1 id="judulApp">Tes Pilihan Ganda</h1>
+    <p class="sub">Isi nama kamu, lalu tekan <b>Mulai Tes</b>.</p>
+
+    <div class="lanjutkan" id="lanjutkanBox" hidden>
+      <p id="lanjutkanInfo"></p>
+      <button class="btn btnUtama" id="btnLanjut">Lanjutkan Tes Sebelumnya</button>
+      <button class="btnTeks" id="btnMulaiBaru">mulai baru / hapus jawaban lama</button>
+    </div>
+
+    <label class="label" for="inputNama">Nama peserta</label>
+    <input id="inputNama" type="text" placeholder="Nama lengkap" maxlength="60" autocomplete="off" autocapitalize="words" />
+
+    <div id="pdfPickBox">
+      <label class="label">File soal (PDF)</label>
+      <button class="btn btnSekunder" id="btnPilihPdf">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="18" height="18"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+        Pilih file PDF dari perangkat
+      </button>
+      <p class="hint" id="pdfInfo">Belum ada file dipilih.</p>
+    </div>
+
+    <button class="btn btnUtama" id="btnMulai">Mulai Tes</button>
+    <p class="infoKecil" id="infoTes"></p>
+
+    <details class="cara">
+      <summary>Cara mengerjakan</summary>
+      <ul>
+        <li>Soal berbentuk PDF. Geser layar untuk berpindah halaman, gunakan tombol <b>+</b> / <b>−</b> atau cubit dua jari untuk memperbesar.</li>
+        <li>Tekan tombol biru di kanan bawah untuk membuka / menutup pilihan jawaban <b>A–E</b>.</li>
+        <li>Jawaban tersimpan otomatis — aman meski halaman tertutup tanpa sengaja.</li>
+        <li>Tekan <b>Kirim Jawaban</b> bila sudah selesai. Saat waktu habis, jawaban dikirim otomatis.</li>
+      </ul>
+    </details>
+  </div>
+</section>
+
+<!-- ================= LAYAR TES ================= -->
+<section class="layar layarTes" id="layarTes" hidden>
+  <header class="barAtas">
+    <div class="peserta"><span class="titik"></span><span id="tampilNama">—</span></div>
+    <button class="proses" id="tampilProgres" aria-label="Lihat daftar soal">0/100</button>
+    <div class="timer" id="tampilTimer">&#8734;</div>
+  </header>
+
+  <main id="penampil" aria-label="Lembar soal PDF">
+    <div id="halaman"></div>
+  </main>
+
+  <div class="chipHal" id="chipHalaman">&ndash;</div>
+
+  <div class="zoomKontrol">
+    <button id="btnZoomIn" aria-label="Perbesar">+</button>
+    <button id="btnZoomOut" aria-label="Perkecil">&minus;</button>
+    <button id="btnZoomReset" aria-label="Kembalikan ukuran">100%</button>
+  </div>
+
+  <button class="fab ante" id="fabJawab" aria-label="Buka panel jawaban">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+    <span class="fabBadge" id="fabBadge">1</span>
+  </button>
+
+  <button class="fab fabAudio" id="fabAudio" hidden aria-label="Buka daftar audio soal">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+    <span class="fabBadge" id="audioBadge">1</span>
+  </button>
+
+  <div class="panel" id="panelJawab">
+    <div class="panelGenggam" id="panelGenggam">
+      <span class="genggamBar" aria-hidden="true"></span>
+      <button class="tutup" id="btnTutupPanel" aria-label="Tutup panel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="panelSoal">
+      <button class="panah" id="btnPrev" aria-label="Soal sebelumnya">&lsaquo;</button>
+      <div class="nomorSoal">Soal <b id="tampilNo">1</b><span class="dari" id="tampilDari">/100</span></div>
+      <button class="panah" id="btnNext" aria-label="Soal berikutnya">&rsaquo;</button>
+      <button class="gridBtn" id="btnGrid" aria-label="Daftar semua soal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      </button>
+    </div>
+    <div class="opsi" id="opsiWadah"></div>
+    <div class="panelBawah">
+      <button class="btnMini" id="btnHapus">Hapus jawaban</button>
+      <button class="btn btnUtama btnKirim" id="btnKirim">Kirim Jawaban</button>
+    </div>
+  </div>
+
+  <div class="panelAudio" id="panelAudio" aria-label="Daftar audio soal">
+    <div class="audioKepala">
+      <b>Audio Soal</b>
+      <button class="tutup" id="btnTutupAudio" aria-label="Tutup daftar audio">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="audioDaftar" id="audioDaftar"></div>
+  </div>
+</section>
+
+<!-- ================= LAYAR HASIL ================= -->
+<section class="layar layarHasil" id="layarHasil" hidden>
+  <div class="kartuHasil">
+    <div class="cek" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 13 4 4L19 7"/></svg>
+    </div>
+    <h2>Jawaban Terkirim</h2>
+    <p id="hasilNama"></p>
+    <div class="statGrid" id="statGrid">
+      <div class="stat"><b id="statTerjawab">0</b><span>Terjawab</span></div>
+      <div class="stat"><b id="statWaktu">&ndash;</b><span>Waktu dipakai</span></div>
+      <div class="stat" id="statNilaiBox"><b id="statNilai">&ndash;</b><span>Nilai</span></div>
+    </div>
+    <p class="catatan" id="hasilCatatan"></p>
+    <button class="btn btnUtama" id="btnSelesai">Kembali ke Awal</button>
+  </div>
+</section>
+
+<!-- ================= DAFTAR SOAL (OVERLAY) ================= -->
+<div class="gridOverlay" id="gridOverlay" hidden>
+  <div class="gridKartu">
+    <div class="gridKepala">
+      <b>Pilih Soal</b>
+      <span id="gridProgres"></span>
+      <button class="tutup" id="btnTutupGrid" aria-label="Tutup daftar soal">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <div class="gridSel" id="gridSel"></div>
+    <div class="gridLegenda">
+      <span><i class="lg lgIsi"></i>Sudah dijawab</span>
+      <span><i class="lg lgKosong"></i>Belum dijawab</span>
+    </div>
+  </div>
+</div>
+
+<!-- ================= MODAL ================= -->
+<div class="modal" id="modal" hidden>
+  <div class="modalKartu">
+    <h3 id="modalJudul"></h3>
+    <p id="modalPesan"></p>
+    <div class="modalAksi" id="modalAksi"></div>
+  </div>
+</div>
+
+<!-- ================= OVERLAY MEMUAT ================= -->
+<div class="muatOverlay" id="muatOverlay" hidden>
+  <div class="muatKartu">
+    <div class="spinner"></div>
+    <div id="muatTeks">Memuat&hellip;</div>
+    <div class="bar"><i id="muatBar"></i></div>
+  </div>
+</div>
+
+<noscript><p style="padding:20px;text-align:center;font-family:sans-serif">Aplikasi ini membutuhkan JavaScript. Aktifkan JavaScript di browser kamu.</p></noscript>
+
+<!-- Pustaka PDF.js (lokal; cadangan otomatis via CDN ada di app.js) -->
+<script src="lib/pdf.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
